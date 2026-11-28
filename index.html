@@ -4,8 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Brain Break Roulette</title>
-<meta name="description" content="Spin the wheel for a quick classroom movement break. 80 no-equipment activities, Mix-It-Up combos, timer, beat player, and a daily active-minutes tracker.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 48 48%27%3E%3Ccircle cx=%2724%27 cy=%2724%27 r=%2722%27 fill=%27%23ffd23f%27/%3E%3Cpath d=%27M24 24 L24 2 A22 22 0 0 1 43 13 Z%27 fill=%27%23ff6b4a%27/%3E%3Cpath d=%27M24 24 L43 35 A22 22 0 0 1 24 46 Z%27 fill=%27%233a6ff7%27/%3E%3Ccircle cx=%2724%27 cy=%2724%27 r=%277%27 fill=%27%23fff%27/%3E%3C/svg%3E">
+<meta name="description" content="Spin the wheel for a quick classroom movement break. 80 no-equipment activities, voice coach, timer, class progress, badges, and printables.">
+<meta name="theme-color" content="#ffd23f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -26,23 +29,48 @@
     </svg>
     <div>
       <h1>Brain Break Roulette</h1>
-      <p class="tagline">Spin. Move. Learn better.</p>
+      <p class="tagline" data-i18n="tagline">Spin. Move. Learn better.</p>
     </div>
   </div>
   <nav class="tabs" role="tablist">
-    <button class="tab active" data-view="spin" role="tab">Spin</button>
-    <button class="tab" data-view="library" role="tab">Library</button>
-    <button class="tab" data-view="mine" role="tab">My Activities</button>
-    <button class="tab" data-view="help" role="tab">How to Use</button>
+    <button class="tab active" data-view="spin" role="tab" data-i18n="tabSpin">Spin</button>
+    <button class="tab" data-view="library" role="tab" data-i18n="tabLibrary">Library</button>
+    <button class="tab" data-view="mine" role="tab" data-i18n="tabMine">My Activities</button>
+    <button class="tab" data-view="progress" role="tab" data-i18n="tabProgress">Progress</button>
+    <button class="tab" data-view="teachers" role="tab" data-i18n="tabTeachers">For Teachers</button>
+    <button class="tab" data-view="help" role="tab" data-i18n="tabHelp">How to Use</button>
   </nav>
-  <button id="fullscreenBtn" class="icon-btn" title="Full screen for projecting" aria-label="Full screen">
-    <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  </button>
+  <div class="top-actions">
+    <div class="settings-wrap">
+      <button id="settingsBtn" class="icon-btn" aria-haspopup="true" aria-expanded="false" title="Settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+      <div id="settingsMenu" class="settings-menu" hidden>
+        <label><span data-i18n="setLang">Language</span>
+          <select id="langSelect">
+            <option value="en">English</option>
+            <option value="ko">한국어</option>
+            <option value="es">Español</option>
+          </select>
+        </label>
+        <label class="switch"><input type="checkbox" id="contrastToggle"><span></span><b data-i18n="setContrast">High contrast</b></label>
+        <label class="switch"><input type="checkbox" id="bigTextToggle"><span></span><b data-i18n="setBigText">Large text</b></label>
+        <label class="switch"><input type="checkbox" id="motionToggle"><span></span><b data-i18n="setMotion">Reduce motion</b></label>
+      </div>
+    </div>
+    <button id="fullscreenBtn" class="icon-btn" title="Full screen" aria-label="Full screen">
+      <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
 </header>
 
 <main>
   <!-- ================= SPIN VIEW ================= -->
   <section id="view-spin" class="view active">
+    <div class="quick-row">
+      <span class="quick-label" data-i18n="quickLabel">Quick start</span>
+      <div id="quickBtns" class="quick-btns"></div>
+    </div>
     <div class="spin-layout">
       <div class="wheel-area">
         <div class="wheel-row">
@@ -54,67 +82,71 @@
           <div class="wheel-wrap">
             <div class="pointer" aria-hidden="true"></div>
             <canvas id="wheel" width="720" height="720" aria-label="Activity wheel"></canvas>
-            <button id="spinBtn" class="spin-btn">SPIN</button>
+            <button id="spinBtn" class="spin-btn" data-i18n="spin">SPIN</button>
           </div>
         </div>
         <p id="poolInfo" class="pool-info"></p>
         <div class="minutes-card">
           <div class="minutes-head">
-            <span>Today's active minutes</span>
-            <span><strong id="minToday">0</strong> / <span id="minGoal">10</span> min</span>
+            <span class="class-pick"><select id="classSelectSpin" aria-label="Class"></select></span>
+            <span><strong id="minToday">0</strong> / <span id="minGoal">10</span> <span data-i18n="minToday">min today</span></span>
           </div>
           <div class="meter"><div id="meterFill" class="meter-fill"></div></div>
           <div class="minutes-foot">
             <span id="streakText"></span>
-            <span class="goal-edit">Daily goal
+            <span class="goal-edit"><span data-i18n="dailyGoal">Daily goal</span>
               <select id="goalSelect">
                 <option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option>
-              </select> min</span>
+              </select> <span data-i18n="minShort">min</span></span>
           </div>
         </div>
       </div>
 
       <aside class="panel">
-        <h2>Choose your break</h2>
+        <h2 data-i18n="chooseBreak">Choose your break</h2>
 
         <div class="field">
-          <label>Grade band</label>
+          <label data-i18n="gradeBand">Grade band</label>
           <div class="seg" data-filter="grade">
-            <button data-v="all" class="on">All</button>
-            <button data-v="K-2">K to 2</button>
-            <button data-v="3-5">3 to 5</button>
+            <button data-v="all" class="on" data-i18n="all">All</button>
+            <button data-v="K-2" data-i18n="k2">K to 2</button>
+            <button data-v="3-5" data-i18n="g35">3 to 5</button>
           </div>
         </div>
 
         <div class="field">
-          <label>Break length</label>
+          <label data-i18n="breakLength">Break length</label>
           <div class="seg" data-filter="time">
-            <button data-v="60">1 min</button>
-            <button data-v="120" class="on">2 min</button>
-            <button data-v="180">3 min</button>
+            <button data-v="60" data-i18n="min1">1 min</button>
+            <button data-v="120" class="on" data-i18n="min2">2 min</button>
+            <button data-v="180" data-i18n="min3">3 min</button>
+            <button data-v="300" data-i18n="min5">5 min</button>
           </div>
         </div>
 
         <div class="field">
-          <label>Energy</label>
+          <label data-i18n="energy">Energy</label>
           <div class="seg" data-filter="energy">
-            <button data-v="any" class="on">Any</button>
-            <button data-v="3">Wake up</button>
-            <button data-v="2">Get moving</button>
-            <button data-v="1">Calm down</button>
+            <button data-v="any" class="on" data-i18n="any">Any</button>
+            <button data-v="3" data-i18n="wakeUp">Wake up</button>
+            <button data-v="2" data-i18n="getMoving">Get moving</button>
+            <button data-v="1" data-i18n="calmDown">Calm down</button>
           </div>
         </div>
 
         <div class="field toggles">
-          <label class="switch"><input type="checkbox" id="mixToggle" checked><span></span>Mix-It-Up combos</label>
-          <label class="switch"><input type="checkbox" id="quietToggle"><span></span>Quiet only</label>
-          <label class="switch"><input type="checkbox" id="seatToggle"><span></span>Stay in seats</label>
-          <label class="switch"><input type="checkbox" id="partnerToggle" checked><span></span>Allow partner play</label>
-          <label class="switch"><input type="checkbox" id="mineToggle" checked><span></span>Include My Activities</label>
+          <label class="switch"><input type="checkbox" id="voiceToggle" checked><span></span><b data-i18n="voiceCoach">Voice coach</b></label>
+          <label class="switch"><input type="checkbox" id="leaderToggle"><span></span><b data-i18n="studentLeader">Student leader</b></label>
+          <label class="switch"><input type="checkbox" id="mixToggle" checked><span></span><b data-i18n="mixCombos">Mix-It-Up combos</b></label>
+          <label class="switch"><input type="checkbox" id="quietToggle"><span></span><b data-i18n="quietOnly">Quiet only</b></label>
+          <label class="switch"><input type="checkbox" id="seatToggle"><span></span><b data-i18n="stayInSeats">Stay in seats</b></label>
+          <label class="switch"><input type="checkbox" id="partnerToggle" checked><span></span><b data-i18n="allowPartner">Allow partner play</b></label>
+          <label class="switch"><input type="checkbox" id="mineToggle" checked><span></span><b data-i18n="includeMine">Include My Activities</b></label>
         </div>
+        <p id="leaderHint" class="muted small" hidden data-i18n="leaderHint">Add student names in the Progress tab to use leader mode.</p>
 
         <div class="field">
-          <label>Categories</label>
+          <label data-i18n="categories">Categories</label>
           <div id="catChips" class="chips"></div>
         </div>
       </aside>
@@ -125,10 +157,10 @@
   <section id="view-library" class="view">
     <div class="lib-head">
       <div>
-        <h2>Activity Library</h2>
+        <h2 data-i18n="libTitle">Activity Library</h2>
         <p id="libCount" class="muted"></p>
       </div>
-      <input id="libSearch" type="search" placeholder="Search activities..." aria-label="Search activities">
+      <input id="libSearch" type="search" placeholder="Search activities..." aria-label="Search activities" data-i18n-ph="search">
     </div>
     <div id="libChips" class="chips lib-chips"></div>
     <div id="libGrid" class="grid"></div>
@@ -138,38 +170,160 @@
   <section id="view-mine" class="view">
     <div class="mine-layout">
       <form id="mineForm" class="panel form" autocomplete="off">
-        <h2>Add an activity</h2>
-        <p class="muted small">Add your own class favorites or student ideas. They are saved in this browser and join the wheel.</p>
-        <label>Activity name<input id="fName" required maxlength="40" placeholder="e.g., Volcano Jumps"></label>
-        <label>What to do<textarea id="fSteps" required maxlength="220" rows="3" placeholder="Short, clear directions students can follow."></textarea></label>
-        <label>Seated option (optional)<input id="fSeated" maxlength="160" placeholder="How students can join while seated"></label>
+        <h2 data-i18n="addTitle">Add an activity</h2>
+        <p class="muted small" data-i18n="addIntro">Add your own class favorites or student ideas. They are saved in this browser and join the wheel.</p>
+        <label><span data-i18n="fName">Activity name</span><input id="fName" required maxlength="40" placeholder="e.g., Volcano Jumps"></label>
+        <label><span data-i18n="fSteps">What to do</span><textarea id="fSteps" required maxlength="220" rows="3"></textarea></label>
+        <label><span data-i18n="fSeated">Seated option (optional)</span><input id="fSeated" maxlength="160"></label>
         <div class="row">
-          <label>Category<select id="fCat"></select></label>
-          <label>Energy<select id="fLvl"><option value="1">Calm</option><option value="2" selected>Moderate</option><option value="3">High</option></select></label>
+          <label><span data-i18n="fCat">Category</span><select id="fCat"></select></label>
+          <label><span data-i18n="energy">Energy</span><select id="fLvl"><option value="1" data-i18n="lvl1">Calm</option><option value="2" selected data-i18n="lvl2">Moderate</option><option value="3" data-i18n="lvl3">High energy</option></select></label>
         </div>
         <div class="row">
-          <label>Noise<select id="fNoise"><option value="1">Quiet</option><option value="2" selected>Some noise</option><option value="3">Loud</option></select></label>
-          <label>Grades<select id="fGrades"><option>K-5</option><option>K-2</option><option>3-5</option></select></label>
+          <label><span data-i18n="fNoise">Noise</span><select id="fNoise"><option value="1" data-i18n="noise1">Quiet</option><option value="2" selected data-i18n="noise2">Some noise</option><option value="3" data-i18n="noise3">Loud</option></select></label>
+          <label><span data-i18n="fGrades">Grades</span><select id="fGrades"><option>K-5</option><option>K-2</option><option>3-5</option></select></label>
         </div>
         <div class="row">
-          <label>Space<select id="fSpace"><option value="desk">Beside desk</option><option value="seat">In seat</option></select></label>
-          <label>Idea from<input id="fBy" maxlength="30" placeholder="Teacher or student name"></label>
+          <label><span data-i18n="fSpace">Space</span><select id="fSpace"><option value="desk" data-i18n="spaceDesk">Beside desk</option><option value="seat" data-i18n="spaceSeat">In seat</option></select></label>
+          <label><span data-i18n="fBy">Idea from</span><input id="fBy" maxlength="30"></label>
         </div>
-        <label class="check"><input type="checkbox" id="fPartner"> Needs a partner</label>
-        <button class="btn primary" type="submit">Add to my activities</button>
+        <label class="check"><input type="checkbox" id="fPartner"> <span data-i18n="fPartner">Needs a partner</span></label>
+        <button class="btn primary" type="submit" data-i18n="addBtn">Add to my activities</button>
       </form>
 
       <div class="mine-list-wrap">
         <div class="lib-head">
-          <h2>My Activities <span id="mineCount" class="badge">0</span></h2>
+          <h2><span data-i18n="tabMine">My Activities</span> <span id="mineCount" class="badge">0</span></h2>
           <div class="btn-row">
-            <button id="exportBtn" class="btn ghost">Export</button>
-            <label class="btn ghost file-btn">Import<input id="importInput" type="file" accept="application/json,.json"></label>
+            <button id="exportBtn" class="btn ghost" data-i18n="export">Export</button>
+            <label class="btn ghost file-btn"><span data-i18n="import">Import</span><input id="importInput" type="file" accept="application/json,.json"></label>
           </div>
         </div>
-        <p class="muted small">Use Export to save a file you can share with colleagues or move to another computer.</p>
+        <p class="muted small" data-i18n="exportHint">Use Export to save a file you can share with colleagues or move to another computer.</p>
         <div id="mineList" class="grid"></div>
       </div>
+    </div>
+  </section>
+
+  <!-- ================= PROGRESS VIEW ================= -->
+  <section id="view-progress" class="view">
+    <div class="prog-head panel">
+      <div class="prog-class">
+        <label for="classSelect" data-i18n="classLabel">Class</label>
+        <select id="classSelect"></select>
+        <button id="classAdd" class="btn sm ghost" data-i18n="classAdd">Add class</button>
+        <button id="classRename" class="btn sm ghost" data-i18n="classRename">Rename</button>
+        <button id="classDelete" class="btn sm ghost" data-i18n="classDelete">Delete</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="stWeek">0</b><span data-i18n="stWeek">minutes this week</span></div>
+        <div class="stat"><b id="stTotal">0</b><span data-i18n="stTotal">total minutes</span></div>
+        <div class="stat"><b id="stBreaks">0</b><span data-i18n="stBreaks">breaks done</span></div>
+        <div class="stat"><b id="stStreak">0</b><span data-i18n="stStreak">day goal streak</span></div>
+      </div>
+    </div>
+
+    <div class="prog-grid">
+      <div class="panel">
+        <h3 data-i18n="weekTitle">This week</h3>
+        <div id="weekChart" class="week-chart" role="img" aria-label="Minutes per day this week"></div>
+      </div>
+      <div class="panel">
+        <h3><span data-i18n="stickerTitle">Class sticker board</span> <span id="stickerCount" class="muted small"></span></h3>
+        <p class="muted small" data-i18n="stickerHint">Every finished break earns a star. Fill the board to celebrate!</p>
+        <div id="stickerBoard" class="sticker-board"></div>
+      </div>
+      <div class="panel span2">
+        <h3 data-i18n="badgesTitle">Badges</h3>
+        <div id="badgeGrid" class="badge-grid"></div>
+      </div>
+      <div class="panel">
+        <h3 data-i18n="rosterTitle">Student leaders</h3>
+        <p class="muted small" data-i18n="rosterHint">One name per line. Turn on Student leader on the Spin page and the wheel picks who leads each break.</p>
+        <textarea id="rosterInput" rows="8" placeholder="Ava&#10;Ben&#10;Carlos"></textarea>
+        <button id="rosterSave" class="btn sm primary" data-i18n="rosterSave">Save names</button>
+      </div>
+      <div class="panel">
+        <div class="lib-head">
+          <h3 data-i18n="logTitle">Break log</h3>
+          <div class="btn-row">
+            <button id="csvBtn" class="btn sm ghost" data-i18n="csv">Export CSV</button>
+            <button id="clearLog" class="btn sm ghost" data-i18n="clearLog">Clear</button>
+          </div>
+        </div>
+        <div class="log-wrap"><table id="logTable" class="log"><thead><tr><th data-i18n="thDate">Date</th><th data-i18n="thActivity">Activity</th><th data-i18n="thMin">Min</th><th data-i18n="thLeader">Leader</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TEACHERS VIEW ================= -->
+  <section id="view-teachers" class="view">
+    <div class="teach-layout">
+      <article class="help" id="teachArticle">
+        <div data-i18n-html="teachBody">
+        <h2>Why classroom movement breaks?</h2>
+        <p>Short bursts of movement during the school day help children get closer to the recommended 60 minutes of daily physical activity, and they can support attention and on-task behavior. Classroom breaks are a practical way to add activity without taking time away from instruction.</p>
+        <ul>
+          <li><strong>Activity time.</strong> Less than one third of U.S. children and adolescents get 60 or more minutes of physical activity per day, and schools are a key place to close that gap (CDC, 2018).</li>
+          <li><strong>Attention and behavior.</strong> Classroom physical activity can improve concentration and on-task behavior and reduce disruptive behavior such as fidgeting (CDC, Classroom Physical Activity).</li>
+          <li><strong>Learning.</strong> Physical activity, including classroom activity breaks, is associated with better academic performance (CDC, Classroom Physical Activity).</li>
+          <li><strong>Recommended strategy.</strong> The Community Preventive Services Task Force recommends classroom-based physical activity breaks to increase physical activity among primary school students. In the studies it reviewed, trained teachers led breaks of 4 to 10 minutes, one to three times a day (The Community Guide, 2021).</li>
+        </ul>
+
+        <h2>Brain breaks and CSPAP</h2>
+        <p>A Comprehensive School Physical Activity Program (CSPAP) has five parts: physical education, physical activity during school, physical activity before and after school, staff involvement, and family and community engagement. Brain Break Roulette supports <strong>physical activity during school</strong>, and its class log gives teachers simple evidence of how many minutes students moved each day.</p>
+        <p>Ideas for building a CSPAP around brain breaks:</p>
+        <ul>
+          <li>Share the class log at staff meetings and set a building-wide daily goal.</li>
+          <li>Invite the PE teacher to teach a new Move & Learn activity each month.</li>
+          <li>Print the monthly calendar and send it home so families can try the breaks together.</li>
+          <li>Let student leaders run breaks to build ownership and leadership.</li>
+        </ul>
+
+        <h2>Tips for success</h2>
+        <ul>
+          <li>Aim for one to three breaks a day of 4 to 10 minutes. Use the 5 min length, or spin two or three times in a row.</li>
+          <li>Teach the signal for freezing and returning to seats before the first break.</li>
+          <li>Offer choice: any student may use the seated option.</li>
+          <li>End with a calm activity before focused work or a test.</li>
+        </ul>
+
+        <h3>References</h3>
+        <ul class="refs">
+          <li>Centers for Disease Control and Prevention. (2018). <em>Strategies for classroom physical activity in schools</em>. U.S. Department of Health and Human Services.</li>
+          <li>Centers for Disease Control and Prevention. (n.d.). <em>Classroom physical activity</em>. https://www.cdc.gov/physical-activity-education/classroom-pa/</li>
+          <li>Community Preventive Services Task Force. (2021). <em>Physical activity: Classroom-based physical activity break interventions</em>. The Community Guide.</li>
+          <li>Centers for Disease Control and Prevention. (2013). <em>Comprehensive school physical activity programs: A guide for schools</em>. U.S. Department of Health and Human Services.</li>
+        </ul>
+        </div>
+      </article>
+
+      <aside class="panel printables">
+        <h2 data-i18n="printTitle">Printables</h2>
+        <div class="print-item">
+          <h4 data-i18n="printCardsT">Activity cards</h4>
+          <p class="muted small" data-i18n="printCardsD">All activities as cut-apart cards, 6 per page.</p>
+          <select id="printCardsCat"></select>
+          <button id="printCards" class="btn sm primary" data-i18n="printBtn">Print</button>
+        </div>
+        <div class="print-item">
+          <h4 data-i18n="printCalT">Monthly brain break calendar</h4>
+          <p class="muted small" data-i18n="printCalD">One activity for every school day. Great for families too.</p>
+          <input id="printMonth" type="month">
+          <button id="printCal" class="btn sm primary" data-i18n="printBtn">Print</button>
+        </div>
+        <div class="print-item">
+          <h4 data-i18n="printFormT">Student idea form</h4>
+          <p class="muted small" data-i18n="printFormD">Students invent and draw a new brain break.</p>
+          <button id="printForm" class="btn sm primary" data-i18n="printBtn">Print</button>
+        </div>
+        <div class="print-item">
+          <h4 data-i18n="printLogT">Class movement report</h4>
+          <p class="muted small" data-i18n="printLogD">A one-page summary of this week for your principal or wellness team.</p>
+          <button id="printReport" class="btn sm primary" data-i18n="printBtn">Print</button>
+        </div>
+        <img src="img/ayla-board.webp" alt="" class="print-art">
+      </aside>
     </div>
   </section>
 
@@ -177,24 +331,25 @@
   <section id="view-help" class="view">
     <div class="crew-banner">
       <div class="crew-text">
-        <h2>Meet the Move Crew</h2>
-        <p>Ten coaches and movers cheer your class on. Every body moves in its own way, and every way counts.</p>
+        <h2 data-i18n="crewTitle">Meet the Move Crew</h2>
+        <p data-i18n="crewText">Ten coaches and movers cheer your class on. Every body moves in its own way, and every way counts.</p>
       </div>
       <div id="crewRow" class="crew-row"></div>
     </div>
-    <div class="help">
+    <div class="help" data-i18n-html="helpBody">
       <h2>How to use Brain Break Roulette</h2>
       <ol class="help-steps">
-        <li><strong>Set the break.</strong> Pick a grade band, length, and energy level. Use <em>Wake up</em> after long seat work and <em>Calm down</em> after recess or before a test.</li>
+        <li><strong>Set the break.</strong> Tap a Quick start button, or pick a grade band, length, and energy level yourself.</li>
         <li><strong>Spin.</strong> Press SPIN (or the space bar). The wheel picks an activity from your filtered list.</li>
-        <li><strong>Move together.</strong> Read the mission aloud, press Start, and move until the timer ends. Rhythm activities include a built-in beat. Freeze Dance stops the beat at random times.</li>
-        <li><strong>Count the minutes.</strong> Finished breaks add to today's active minutes. Many schools aim for at least 10 minutes of classroom movement a day.</li>
-        <li><strong>Make it yours.</strong> Add class or student ideas in <em>My Activities</em>. Inviting students to create and lead breaks builds ownership.</li>
+        <li><strong>Listen and move.</strong> The voice coach reads the mission, counts down, and cheers at the end. The character on the card moves along with you. Rhythm activities include a beat, and Freeze Dance stops it at random times.</li>
+        <li><strong>Track progress.</strong> Finished breaks are saved to your class in the Progress tab: weekly chart, sticker board, badges, and a log you can export.</li>
+        <li><strong>Share the lead.</strong> Add student names in Progress and turn on Student leader. The wheel picks a leader for each break.</li>
+        <li><strong>Make it yours.</strong> Add class or student ideas in My Activities and print cards, calendars, and idea forms from For Teachers.</li>
       </ol>
       <h3>Mix-It-Up combos</h3>
-      <p>When Mix-It-Up is on, a mission can add a twist such as <em>"in super slow motion"</em> or <em>"like an astronaut on the moon."</em> Twists are matched to safe categories only, so you never get combinations like eyes closed while jumping.</p>
+      <p>When Mix-It-Up is on, a mission can add a twist such as "in super slow motion" or "like an astronaut on the moon." Twists are matched to safe categories only.</p>
       <h3>Including every student</h3>
-      <p>Every activity has a <strong>seated option</strong>. Turn on <em>Show seated option</em> on the mission card, or turn on <em>Stay in seats</em> so every mission shows its seated version (great for a crowded room or a student who needs it).</p>
+      <p>Every activity has a seated option. Turn on Show seated option on the mission card, or turn on Stay in seats so every mission shows its seated version. In Settings you can choose high contrast, large text, reduced motion, and English, Korean, or Spanish.</p>
       <h3>Safety</h3>
       <ul>
         <li>All activities use no equipment and fit in the space beside a desk. No one lies on the floor.</li>
@@ -202,8 +357,10 @@
         <li>Desk push-ups and desk planks need a sturdy desk that will not tip or slide.</li>
         <li>Students may always choose the seated option or a lower-energy version.</li>
       </ul>
+      <h3>Works offline</h3>
+      <p>After your first visit, the site keeps working without internet. On a phone or Chromebook you can also add it to your home screen like an app.</p>
       <h3>Keyboard shortcuts</h3>
-      <p><kbd>Space</kbd> spin or start/pause timer &nbsp; <kbd>Esc</kbd> close mission &nbsp; <kbd>F</kbd> full screen</p>
+      <p><kbd>Space</kbd> spin or start/pause &nbsp; <kbd>Esc</kbd> close mission &nbsp; <kbd>F</kbd> full screen</p>
     </div>
   </section>
 </main>
@@ -213,15 +370,16 @@
   <div class="mission-card" role="dialog" aria-modal="true" aria-labelledby="mName">
     <button id="mClose" class="close" aria-label="Close">&times;</button>
     <div id="mCat" class="cat-badge"></div>
+    <div id="mLeader" class="leader-banner" hidden></div>
     <h2 id="mName" class="m-name"></h2>
     <p id="mTwist" class="m-twist"></p>
     <p id="mSteps" class="m-steps"></p>
-    <label class="switch small-switch"><input type="checkbox" id="seatedShow"><span></span>Show seated option</label>
+    <label class="switch small-switch"><input type="checkbox" id="seatedShow"><span></span><b data-i18n="showSeated">Show seated option</b></label>
     <p id="mSeated" class="m-seated" hidden></p>
     <div id="mTags" class="tags"></div>
 
     <div class="timer-block">
-      <img id="mChar" class="m-char" alt="">
+      <div class="m-char-wrap"><img id="mChar" class="m-char" alt=""></div>
       <div class="ring">
         <svg viewBox="0 0 120 120">
           <circle cx="60" cy="60" r="52" class="ring-bg"/>
@@ -231,12 +389,14 @@
           <div id="tLeft">2:00</div>
           <div id="freezeMsg" class="freeze" hidden>FREEZE!</div>
         </div>
+        <div id="countdown" class="countdown" hidden></div>
       </div>
       <div class="timer-controls">
-        <button id="tStart" class="btn primary big">Start</button>
-        <button id="beatBtn" class="btn ghost" hidden>Play beat</button>
-        <button id="tDone" class="btn ghost">We did it!</button>
-        <button id="tAgain" class="btn ghost">Spin again</button>
+        <button id="tStart" class="btn primary big" data-i18n="start">Start</button>
+        <button id="beatBtn" class="btn ghost" hidden data-i18n="playBeat">Play beat</button>
+        <button id="speakBtn" class="btn ghost" data-i18n="readAloud">Read aloud</button>
+        <button id="tDone" class="btn ghost" data-i18n="weDidIt">We did it!</button>
+        <button id="tAgain" class="btn ghost" data-i18n="spinAgain">Spin again</button>
       </div>
     </div>
   </div>
@@ -246,10 +406,12 @@
   <div class="celebrate-inner">
     <img id="celebrateImg" class="celebrate-img" src="img/nia-clap.webp" alt="">
     <p id="celebrateText">Great moving!</p>
+    <p id="celebrateBadge" class="celebrate-badge" hidden></p>
   </div>
 </div>
 
 <div id="toast" class="toast" hidden></div>
+<div id="printArea" class="print-area" aria-hidden="true"></div>
 
 <footer class="foot">
   <span>Brain Break Roulette by Dr. Hyeonho Henry Yu, Ball State University</span>
@@ -257,6 +419,7 @@
 </footer>
 
 <script src="data.js"></script>
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
