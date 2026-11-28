@@ -45,10 +45,17 @@
   <section id="view-spin" class="view active">
     <div class="spin-layout">
       <div class="wheel-area">
-        <div class="wheel-wrap">
-          <div class="pointer" aria-hidden="true"></div>
-          <canvas id="wheel" width="720" height="720" aria-label="Activity wheel"></canvas>
-          <button id="spinBtn" class="spin-btn">SPIN</button>
+        <div class="wheel-row">
+          <div class="host" aria-live="polite">
+            <div class="bubble" id="hostBubble">Ready to move? Press SPIN!</div>
+            <img id="hostImg" src="img/dan-stand.webp" alt="" width="240" height="320">
+            <div class="host-name" id="hostName">Coach Dan</div>
+          </div>
+          <div class="wheel-wrap">
+            <div class="pointer" aria-hidden="true"></div>
+            <canvas id="wheel" width="720" height="720" aria-label="Activity wheel"></canvas>
+            <button id="spinBtn" class="spin-btn">SPIN</button>
+          </div>
         </div>
         <p id="poolInfo" class="pool-info"></p>
         <div class="minutes-card">
@@ -168,6 +175,13 @@
 
   <!-- ================= HELP VIEW ================= -->
   <section id="view-help" class="view">
+    <div class="crew-banner">
+      <div class="crew-text">
+        <h2>Meet the Move Crew</h2>
+        <p>Ten coaches and movers cheer your class on. Every body moves in its own way, and every way counts.</p>
+      </div>
+      <div id="crewRow" class="crew-row"></div>
+    </div>
     <div class="help">
       <h2>How to use Brain Break Roulette</h2>
       <ol class="help-steps">
@@ -207,6 +221,7 @@
     <div id="mTags" class="tags"></div>
 
     <div class="timer-block">
+      <img id="mChar" class="m-char" alt="">
       <div class="ring">
         <svg viewBox="0 0 120 120">
           <circle cx="60" cy="60" r="52" class="ring-bg"/>
@@ -229,9 +244,7 @@
 
 <div id="celebrate" class="celebrate" hidden>
   <div class="celebrate-inner">
-    <div class="big-check">
-      <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill="#2bb673"/><path d="M17 31 l9 9 l17 -19" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </div>
+    <img id="celebrateImg" class="celebrate-img" src="img/nia-clap.webp" alt="">
     <p id="celebrateText">Great moving!</p>
   </div>
 </div>

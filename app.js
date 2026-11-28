@@ -35,6 +35,22 @@
     clearTimeout(toast._t); toast._t = setTimeout(() => (t.hidden = true), 2400);
   }
 
+  // ---------- characters ----------
+  const imgSrc = (pose) => `img/${pose}.webp`;
+  const crewName = (pose) => (CREW.find((c) => pose.startsWith(c.id + "-")) || {}).name || "";
+  [...new Set(Object.values(POSES).flat().concat(SPIN_POSES, CHEER_POSES))].forEach((p) => { const i = new Image(); i.src = imgSrc(p); });
+  const IDLE_LINES = ["Ready to move? Press SPIN!", "Time for a brain break!", "Let's wake up those brains!", "Stand up, stretch, and spin!", "Who's ready to move?"];
+  const SPIN_LINES = ["Here we go!", "Round and round...", "Where will it land?", "Get ready!"];
+  let host = "dan";
+  function setHost(pose, line, bounce) {
+    const img = $("#hostImg"); if (!img) return;
+    img.src = imgSrc(pose); img.alt = crewName(pose);
+    $("#hostName").textContent = crewName(pose);
+    $("#hostBubble").textContent = line;
+    if (bounce) { img.classList.remove("bounce"); void img.offsetWidth; img.classList.add("bounce"); }
+  }
+  function idleHost() { host = pick(CREW).id; setHost(`${host}-stand`, pick(IDLE_LINES), true); }
+
   // ---------- state ----------
   const ALL_CATS = Object.keys(CATEGORIES);
   const saved = store.get("bbr_filters", {});
@@ -196,6 +212,7 @@
     if (!slices.length) { toast("Turn on more filters to spin."); return; }
     audio.init();
     spinning = true; $("#spinBtn").disabled = true;
+    setHost(pick(SPIN_POSES), pick(SPIN_LINES), true);
     const n = slices.length, seg = (Math.PI * 2) / n;
     const idx = rand(n);
     const jitter = (Math.random() - 0.5) * seg * 0.7;
@@ -246,6 +263,12 @@
     [LVL[a.lvl], NOISE[a.noise], `Grades ${a.grades}`, a.partner ? "Partner" : "", a.by ? `Idea from ${a.by}` : ""]
       .filter(Boolean).forEach((t) => tags.append(el("span", { class: "tag", text: t })));
 
+    const poses = POSES[a.cat] || CHEER_POSES;
+    const pose = pick(poses);
+    const mc = $("#mChar");
+    mc.src = imgSrc(pose); mc.alt = `${crewName(pose)} showing a move`;
+    mc.style.animation = "none"; void mc.offsetWidth; mc.style.animation = "";
+
     resetTimer();
     const beatable = a.beat || a.cat === "rhythm";
     $("#beatBtn").hidden = !beatable;
@@ -257,7 +280,7 @@
   function closeMission() {
     stopTimer(); audio.stopBeat(); $("#freezeMsg").hidden = true;
     $("#mission").hidden = true; current = null;
-    newWheel();
+    newWheel(); idleHost();
   }
 
   function fmt(s) { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }
@@ -330,6 +353,7 @@
   function celebrate(mins) {
     const msgs = ["Great moving!", "Brains recharged!", "Awesome energy!", "You did it!", "Ready to learn!"];
     $("#celebrateText").textContent = `${pick(msgs)}  +${mins} min`;
+    $("#celebrateImg").src = imgSrc(pick(CHEER_POSES));
     $("#celebrate").hidden = false;
     const cols = Object.values(CATEGORIES).map((c) => c.color);
     for (let i = 0; i < 70; i++) {
@@ -415,7 +439,10 @@
       el("button", { class: "btn sm primary", text: "Do it", onclick: () => openMission(a, opts.twist ? makeTwist(a) : "") })
     ]);
     if (opts.onDelete) actions.append(el("button", { class: "btn sm ghost", text: "Delete", onclick: opts.onDelete }));
-    return el("div", { class: "card", style: `--c:${c.color}` }, [
+    const pool = POSES[a.cat] || CHEER_POSES;
+    const pose = pool[[...a.id].reduce((s, ch) => s + ch.charCodeAt(0), 0) % pool.length];
+    return el("div", { class: "card has-avatar", style: `--c:${c.color}` }, [
+      el("img", { class: "card-avatar", src: imgSrc(pose), alt: "", loading: "lazy" }),
       el("h4", { text: a.name }),
       el("div", { class: "tags" }, [
         el("span", { class: "tag cat", text: c.label }),
@@ -459,7 +486,9 @@
   function renderMine() {
     $("#mineCount").textContent = mine.length;
     const grid = $("#mineList"); grid.replaceChildren();
-    if (!mine.length) grid.append(el("div", { class: "empty", text: "No custom activities yet. Add one with the form, or import a file." }));
+    if (!mine.length) grid.append(el("div", { class: "empty" }, [
+      el("img", { src: imgSrc("ayla-board"), alt: "", style: "height:170px;display:block;margin:0 auto 8px" }),
+      el("div", { text: "No custom activities yet. Add one with the form, or import a file." })]));
     mine.forEach((a) => grid.append(activityCard(a, {
       twist: true,
       onDelete: () => { mine = mine.filter((x) => x.id !== a.id); saveMine(); renderMine(); newWheel(); toast("Activity deleted."); }
@@ -599,7 +628,10 @@
   }
 
   function init() {
-    initFilters(); initMine(); renderLibChips(); renderMinutes();
+    initFilters(); initMine(); renderLibChips(); renderMinutes(); idleHost();
+    const crewRow = $("#crewRow");
+    CREW.forEach((m) => crewRow.append(el("div", { class: "crew-member" }, [
+      el("img", { src: imgSrc(`${m.id}-stand`), alt: m.name, loading: "lazy" }), el("span", { text: m.name })])));
     $$(".tab").forEach((t) => t.addEventListener("click", () => showView(t.dataset.view)));
     $("#spinBtn").addEventListener("click", spin);
     $("#mClose").addEventListener("click", closeMission);

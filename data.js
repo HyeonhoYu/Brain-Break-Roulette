@@ -314,3 +314,31 @@ const THEMES = [
   { id: "flake",    text: "like a drifting snowflake",      cats: ["calm", "stretch"] },
   { id: "chef",     text: "like a busy chef in a kitchen",  cats: ["energy", "rhythm"] }
 ];
+
+/* ---------- Move Crew characters (images in img/) ---------- */
+const CREW = [
+  { id: "jordan", name: "Jordan" },
+  { id: "priya",  name: "Ms. Priya" },
+  { id: "dan",    name: "Coach Dan" },
+  { id: "mei",    name: "Mei" },
+  { id: "sofia",  name: "Sofia" },
+  { id: "kim",    name: "Mr. Kim" },
+  { id: "ayla",   name: "Ayla" },
+  { id: "raj",    name: "Coach Raj" },
+  { id: "nia",    name: "Nia" },
+  { id: "liam",   name: "Liam" }
+];
+
+// Action poses matched to each category
+const POSES = {
+  energy:   ["jordan-dribble", "raj-cones", "liam-run", "sofia-kick", "ayla-volley", "nia-jumprope"],
+  strength: ["jordan-squat", "sofia-plank", "liam-squat", "liam-medball", "kim-overhead"],
+  balance:  ["raj-knee", "priya-yoga", "kim-ready", "liam-squat"],
+  stretch:  ["priya-yoga", "priya-sidestretch", "kim-overhead", "mei-tennis"],
+  rhythm:   ["nia-clap", "dan-clap", "sofia-hoop", "mei-baton"],
+  academic: ["ayla-board", "nia-tape", "dan-stopwatch", "kim-megaphone"],
+  calm:     ["priya-stand", "mei-stand", "nia-stand", "raj-stand", "liam-stand"],
+  team:     ["dan-highfive", "mei-catch", "mei-baton", "ayla-badminton"]
+};
+const SPIN_POSES = ["priya-whistle", "raj-flag", "kim-megaphone", "jordan-whistle"];
+const CHEER_POSES = ["nia-clap", "dan-clap", "kim-stand", "dan-highfive", "jordan-stand", "mei-catch"];

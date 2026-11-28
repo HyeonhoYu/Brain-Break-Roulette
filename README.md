@@ -12,6 +12,7 @@ Spin the wheel for a quick classroom movement break.
 - Big projector-friendly mission card with timer, built-in beat, and a Freeze Dance mode
 - **Daily active-minutes tracker** with goal and streak
 - **My Activities**: add teacher or student ideas, then export or import them as a file
+- **Move Crew**: 10 diverse characters (including wheelchair and prosthetic-leg movers) appear as the host, on mission cards, in celebrations, and in the library
 - Works in any browser, no login, no data leaves the device
 
 See [ACTIVITIES.md](ACTIVITIES.md) for the full activity list.
